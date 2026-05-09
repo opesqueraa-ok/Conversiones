@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conversiones de Obra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c0: #04080f;
+    --c1: #507dbc;
+    --c2: #a1c6ea;
+    --c3: #bbd1ea;
+    --c4: #dae3e5;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --border: #dae3e5;
+    --text: #04080f;
+    --muted: #507dbc;
+    --input-bg: #eef4fb;
+    --input-focus: #507dbc;
+    --result-bg: #f0f5fb;
+    --radius: 14px;
+    --shadow: 0 2px 16px rgba(80,125,188,0.10);
+    --shadow-focus: 0 0 0 3px rgba(80,125,188,0.18);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--c0);
+    color: #fff;
+    padding: 28px 24px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 24px rgba(4,8,15,0.18);
+  }
+  .logo {
+    width: 40px; height: 40px;
+    background: var(--c1);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  header h1 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; }
+  header p  { font-size: 0.78rem; color: var(--c3); margin-top: 2px; font-weight: 300; }
+
+  /* ── Tabs ── */
+  nav {
+    background: var(--c0);
+    padding: 0 16px 14px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .tab {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: var(--c3);
+    padding: 7px 16px;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all .18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab:hover { background: rgba(80,125,188,0.25); color: #fff; }
+  .tab.active {
+    background: var(--c1);
+    color: #fff;
+    border-color: var(--c1);
+    box-shadow: 0 2px 10px rgba(80,125,188,0.35);
+  }
+
+  /* ── Main ── */
+  main { padding: 20px 16px; max-width: 520px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-icon {
+    width: 30px; height: 30px;
+    background: var(--c4);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .card-title { font-size: 0.88rem; font-weight: 600; color: var(--c0); }
+  .card-body { padding: 14px 18px; }
+
+  /* ── Field ── */
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    transition: border-color .15s, box-shadow .15s;
+    background: var(--card);
+  }
+  .field:focus-within {
+    border-color: var(--c1);
+    box-shadow: var(--shadow-focus);
+  }
+  .field-label {
+    padding: 10px 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    background: var(--input-bg);
+    min-width: 130px;
+    border-right: 1.5px solid var(--border);
+  }
+  .field input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 10px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--c0);
+    background: transparent;
+    width: 100%;
+  }
+  .field input::placeholder { color: #b0bec5; font-weight: 400; }
+  .field-unit {
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--c1);
+    background: var(--input-bg);
+    border-left: 1.5px solid var(--border);
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .field.result { background: var(--result-bg); border-color: var(--border); }
+  .field.result .field-label { background: transparent; border-right-color: var(--border); color: #607080; }
+  .field.result input { background: transparent; color: #2a4a6a; cursor: default; }
+  .field.result .field-unit { background: transparent; border-left-color: var(--border); }
+
+  .field.input-active { border-color: var(--c1); background: #fff; }
+  .field.input-active .field-label { background: #eef4fb; color: var(--c1); font-weight: 600; }
+
+  /* ── Divider ── */
+  .divider {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--c2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 0 8px;
+    margin-top: 4px;
+  }
+
+  /* ── Special: Pitagoras two-col ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* ── Note ── */
+  .note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--input-bg);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* ── Offline badge ── */
+  .offline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--c2);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(161,198,234,0.25);
+    border-radius: 100px;
+    padding: 4px 10px;
+    margin-left: auto;
+  }
+  .dot { width: 6px; height: 6px; background: #7ecf9e; border-radius: 50%; }
+
+  @media (max-width: 400px) {
+    .field-label { min-width: 100px; font-size: 0.73rem; }
+    .field input  { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📐</div>
+  <div>
+    <h1>Conversiones de Obra</h1>
+    <p>Calculadora profesional para campo</p>
+  </div>
+  <div class="offline-badge"><span class="dot"></span>Offline</div>
+</header>
+
+<nav>
+  <button class="tab active" onclick="show('longitud',this)">📏 Longitud</button>
+  <button class="tab" onclick="show('area',this)">📐 Área</button>
+  <button class="tab" onclick="show('volumen',this)">🧱 Volumen</button>
+  <button class="tab" onclick="show('peso',this)">⚖️ Peso</button>
+  <button class="tab" onclick="show('pitagoras',this)">📌 Pitágoras</button>
+  <button class="tab" onclick="show('pendiente',this)">📉 Pendiente</button>
+  <button class="tab" onclick="show('temperatura',this)">🌡️ Temp.</button>
+</nav>
+
+<main>
+
+<!-- ══════════ LONGITUD ══════════ -->
+<div class="section active" id="s-longitud">
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📏</div><span class="card-title">Longitud — escribe en cualquier campo</span></div>
+    <div class="card-body">
+      <div class="field input-active" id="f-m">
+        <span class="field-label">Metros</span>
+        <input type="number" id="l-m" placeholder="0" oninput="conv_len('m',this.value)">
+        <span class="field-unit">m</span>
+      </div>
+      <div class="field input-active" id="f-cm">
+        <span class="field-label">Centímetros</span>
+        <input type="number" id="l-cm" placeholder="0" oninput="conv_len('cm',this.value)">
+        <span class="field-unit">cm</span>
+      </div>
+      <div class="field input-active" id="f-mm">
+        <span class="field-label">Milímetros</span>
+        <input type="number" id="l-mm" placeholder="0" oninput="conv_len('mm',this.value)">
+        <span class="field-unit">mm</span>
+      </div>
+      <div class="field input-active" id="f-ft">
+        <span class="field-label">Pies</span>
+        <input type="number" id="l-ft" placeholder="0" oninput="conv_len('ft',this.value)">
+        <span class="field-unit">ft</span>
+      </div>
+      <div class="field input-active" id="f-in">
+        <span class="field-label">Pulgadas</span>
+        <input type="number" id="l-in" placeholder="0" oninput="conv_len('in',this.value)">
+        <span class="field-unit">in</span>
+      </div>
+      <div class="field input-active" id="f-yd">
+        <span class="field-label">Yardas</span>
+        <input type="number" id="l-yd" placeholder="0" oninput="conv_len('yd',this.value)">
+        <span class="field-unit">yd</span>
+      </div>
+      <div class="field input-active" id="f-vara">
+        <span class="field-label">Varas (GT)</span>
+        <input type="number" id="l-vara" placeholder="0" oninput="conv_len('vara',this.value)">
+        <span class="field-unit">vara</span>
+      </div>
+      <div class="field input-active" id="f-km">
+        <span class="field-label">Kilómetros</span>
+        <input type="number" id="l-km" placeholder="0" oninput="conv_len('km',this.value)">
+        <span class="field-unit">km</span>
+      </div>
+      <div class="field input-active" id="f-mi">
+        <span class="field-label">Millas</span>
+        <input type="number" id="l-mi" placeholder="0" oninput="conv_len('mi',this.value)">
+        <span class="field-unit">mi</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ÁREA ══════════ -->
+<div class="section" id="s-area">
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📐</div><span class="card-title">Área — escribe en cualquier campo</span></div>
+    <div class="card-body">
+      <div class="field input-active"><span class="field-label">Metros²</span><input type="number" id="a-m2" placeholder="0" oninput="conv_area('m2',this.value)"><span class="field-unit">m²</span></div>
+      <div class="field input-active"><span class="field-label">Centímetros²</span><input type="number" id="a-cm2" placeholder="0" oninput="conv_area('cm2',this.value)"><span class="field-unit">cm²</span></div>
+      <div class="field input-active"><span class="field-label">Pies²</span><input type="number" id="a-ft2" placeholder="0" oninput="conv_area('ft2',this.value)"><span class="field-unit">ft²</span></div>
+      <div class="field input-active"><span class="field-label">Pulgadas²</span><input type="number" id="a-in2" placeholder="0" oninput="conv_area('in2',this.value)"><span class="field-unit">in²</span></div>
+      <div class="field input-active"><span class="field-label">Yardas²</span><input type="number" id="a-yd2" placeholder="0" oninput="conv_area('yd2',this.value)"><span class="field-unit">yd²</span></div>
+      <div class="field input-active"><span class="field-label">Varas² (GT)</span><input type="number" id="a-vara2" placeholder="0" oninput="conv_area('vara2',this.value)"><span class="field-unit">vara²</span></div>
+      <div class="field input-active"><span class="field-label">Hectáreas</span><input type="number" id="a-ha" placeholder="0" oninput="conv_area('ha',this.value)"><span class="field-unit">ha</span></div>
+      <div class="field input-active"><span class="field-label">Manzanas (GT)</span><input type="number" id="a-mzn" placeholder="0" oninput="conv_area('mzn',this.value)"><span class="field-unit">mzn</span></div>
+      <div class="field input-active"><span class="field-label">Acres</span><input type="number" id="a-acre" placeholder="0" oninput="conv_area('acre',this.value)"><span class="field-unit">acre</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📐</div><span class="card-title">Área de figuras</span></div>
+    <div class="card-body">
+      <div class="divider">Triángulo / Rectángulo</div>
+      <div class="field input-active"><span class="field-label">Base</span><input type="number" id="fig-base" placeholder="0" oninput="calc_figs()"><span class="field-unit">m</span></div>
+      <div class="field input-active"><span class="field-label">Altura</span><input type="number" id="fig-alt" placeholder="0" oninput="calc_figs()"><span class="field-unit">m</span></div>
+      <div class="field result"><span class="field-label">Área triángulo</span><input id="fig-tri" readonly><span class="field-unit">m²</span></div>
+      <div class="field result"><span class="field-label">Área rectángulo</span><input id="fig-rect" readonly><span class="field-unit">m²</span></div>
+      <div class="divider" style="margin-top:12px">Círculo</div>
+      <div class="field input-active"><span class="field-label">Radio</span><input type="number" id="fig-radio" placeholder="0" oninput="calc_figs()"><span class="field-unit">m</span></div>
+      <div class="field result"><span class="field-label">Área círculo</span><input id="fig-circ" readonly><span class="field-unit">m²</span></div>
+      <div class="field result"><span class="field-label">Perímetro</span><input id="fig-perim" readonly><span class="field-unit">m</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VOLUMEN ══════════ -->
+<div class="section" id="s-volumen">
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🧱</div><span class="card-title">Volumen — escribe en cualquier campo</span></div>
+    <div class="card-body">
+      <div class="field input-active"><span class="field-label">Metros³</span><input type="number" id="v-m3" placeholder="0" oninput="conv_vol('m3',this.value)"><span class="field-unit">m³</span></div>
+      <div class="field input-active"><span class="field-label">Litros</span><input type="number" id="v-lt" placeholder="0" oninput="conv_vol('lt',this.value)"><span class="field-unit">L</span></div>
+      <div class="field input-active"><span class="field-label">Pies³</span><input type="number" id="v-ft3" placeholder="0" oninput="conv_vol('ft3',this.value)"><span class="field-unit">ft³</span></div>
+      <div class="field input-active"><span class="field-label">Pulgadas³</span><input type="number" id="v-in3" placeholder="0" oninput="conv_vol('in3',this.value)"><span class="field-unit">in³</span></div>
+      <div class="field input-active"><span class="field-label">Galones (US)</span><input type="number" id="v-gal" placeholder="0" oninput="conv_vol('gal',this.value)"><span class="field-unit">gal</span></div>
+      <div class="field input-active"><span class="field-label">Yardas³</span><input type="number" id="v-yd3" placeholder="0" oninput="conv_vol('yd3',this.value)"><span class="field-unit">yd³</span></div>
+      <div class="field input-active"><span class="field-label">Centímetros³</span><input type="number" id="v-cm3" placeholder="0" oninput="conv_vol('cm3',this.value)"><span class="field-unit">cm³</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🧱</div><span class="card-title">Volumen de figuras</span></div>
+    <div class="card-body">
+      <div class="divider">Caja / Losa</div>
+      <div class="field input-active"><span class="field-label">Largo</span><input type="number" id="vf-l" placeholder="0" oninput="calc_vfigs()"><span class="field-unit">m</span></div>
+      <div class="field input-active"><span class="field-label">Ancho</span><input type="number" id="vf-a" placeholder="0" oninput="calc_vfigs()"><span class="field-unit">m</span></div>
+      <div class="field input-active"><span class="field-label">Alto</span><input type="number" id="vf-h" placeholder="0" oninput="calc_vfigs()"><span class="field-unit">m</span></div>
+      <div class="field result"><span class="field-label">Volumen caja</span><input id="vf-box" readonly><span class="field-unit">m³</span></div>
+      <div class="divider" style="margin-top:12px">Cilindro</div>
+      <div class="field input-active"><span class="field-label">Radio</span><input type="number" id="vf-r" placeholder="0" oninput="calc_vfigs()"><span class="field-unit">m</span></div>
+      <div class="field input-active"><span class="field-label">Altura</span><input type="number" id="vf-hc" placeholder="0" oninput="calc_vfigs()"><span class="field-unit">m</span></div>
+      <div class="field result"><span class="field-label">Volumen cilindro</span><input id="vf-cyl" readonly><span class="field-unit">m³</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PESO ══════════ -->
+<div class="section" id="s-peso">
+  <div class="card">
+    <div class="card-header"><div class="card-icon">⚖️</div><span class="card-title">Peso — escribe en cualquier campo</span></div>
+    <div class="card-body">
+      <div class="field input-active"><span class="field-label">Kilogramos</span><input type="number" id="p-kg" placeholder="0" oninput="conv_peso('kg',this.value)"><span class="field-unit">kg</span></div>
+      <div class="field input-active"><span class="field-label">Libras</span><input type="number" id="p-lb" placeholder="0" oninput="conv_peso('lb',this.value)"><span class="field-unit">lb</span></div>
+      <div class="field input-active"><span class="field-label">Gramos</span><input type="number" id="p-g" placeholder="0" oninput="conv_peso('g',this.value)"><span class="field-unit">g</span></div>
+      <div class="field input-active"><span class="field-label">Onzas</span><input type="number" id="p-oz" placeholder="0" oninput="conv_peso('oz',this.value)"><span class="field-unit">oz</span></div>
+      <div class="field input-active"><span class="field-label">Toneladas</span><input type="number" id="p-ton" placeholder="0" oninput="conv_peso('ton',this.value)"><span class="field-unit">ton</span></div>
+      <div class="field input-active"><span class="field-label">Quintales</span><input type="number" id="p-qq" placeholder="0" oninput="conv_peso('qq',this.value)"><span class="field-unit">qq</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PITAGORAS ══════════ -->
+<div class="section" id="s-pitagoras">
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📌</div><span class="card-title">Teorema de Pitágoras</span></div>
+    <div class="card-body">
+      <p class="note" style="margin-bottom:12px">Ingresa dos valores conocidos y el tercero se calcula solo.</p>
+      <div class="field input-active"><span class="field-label">Cateto A</span><input type="number" id="pit-a" placeholder="0" oninput="calc_pit()"><span class="field-unit">m</span></div>
+      <div class="field input-active"><span class="field-label">Cateto B</span><input type="number" id="pit-b" placeholder="0" oninput="calc_pit()"><span class="field-unit">m</span></div>
+      <div class="field input-active"><span class="field-label">Hipotenusa H</span><input type="number" id="pit-h" placeholder="0" oninput="calc_pit()"><span class="field-unit">m</span></div>
+      <div class="divider" style="margin-top:12px">Ángulos del triángulo</div>
+      <div class="two-col">
+        <div class="field result"><span class="field-label">Ángulo α</span><input id="pit-ang-a" readonly><span class="field-unit">°</span></div>
+        <div class="field result"><span class="field-label">Ángulo β</span><input id="pit-ang-b" readonly><span class="field-unit">°</span></div>
+      </div>
+      <div class="note" style="margin-top:10px">α = ángulo opuesto a A · β = ángulo opuesto a B · el tercer ángulo siempre es 90°</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PENDIENTE ══════════ -->
+<div class="section" id="s-pendiente">
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📉</div><span class="card-title">Pendiente / Slope</span></div>
+    <div class="card-body">
+      <div class="field input-active"><span class="field-label">Desnivel vertical</span><input type="number" id="pend-v" placeholder="0" oninput="calc_pend()"><span class="field-unit">m</span></div>
+      <div class="field input-active"><span class="field-label">Distancia horizontal</span><input type="number" id="pend-h" placeholder="0" oninput="calc_pend()"><span class="field-unit">m</span></div>
+      <div class="field result"><span class="field-label">Pendiente</span><input id="pend-pct" readonly><span class="field-unit">%</span></div>
+      <div class="field result"><span class="field-label">Ángulo</span><input id="pend-deg" readonly><span class="field-unit">°</span></div>
+      <div class="field result"><span class="field-label">Long. inclinada</span><input id="pend-inc" readonly><span class="field-unit">m</span></div>
+      <div class="divider" style="margin-top:12px">Referencia rápida</div>
+      <div class="note">
+        2% → drenaje mínimo &nbsp;|&nbsp; 5% → rampas estándar &nbsp;|&nbsp; 15% → pendiente fuerte &nbsp;|&nbsp; 45° = 100%
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TEMPERATURA ══════════ -->
+<div class="section" id="s-temperatura">
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🌡️</div><span class="card-title">Temperatura — escribe en cualquier campo</span></div>
+    <div class="card-body">
+      <div class="field input-active"><span class="field-label">Celsius</span><input type="number" id="t-c" placeholder="0" oninput="conv_temp('c',this.value)"><span class="field-unit">°C</span></div>
+      <div class="field input-active"><span class="field-label">Fahrenheit</span><input type="number" id="t-f" placeholder="0" oninput="conv_temp('f',this.value)"><span class="field-unit">°F</span></div>
+      <div class="field input-active"><span class="field-label">Kelvin</span><input type="number" id="t-k" placeholder="0" oninput="conv_temp('k',this.value)"><span class="field-unit">K</span></div>
+      <div class="note" style="margin-top:10px">
+        Concreto: ideal entre 10°C–32°C &nbsp;|&nbsp; Fraguado se acelera >30°C &nbsp;|&nbsp; Riesgo de helada <5°C
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────
+const fmt = v => v === null || isNaN(v) || !isFinite(v) ? '' : parseFloat(v.toPrecision(8)).toString();
+const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = fmt(v); };
+
+function show(sec, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('s-'+sec).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── LONGITUD (base: metros) ───────────────────────────────────────
+const TO_M = { m:1, cm:0.01, mm:0.001, ft:0.3048, in:0.0254, yd:0.9144, vara:0.835905, km:1000, mi:1609.344 };
+function conv_len(from, val) {
+  const v = parseFloat(val); if(isNaN(v)) { clearLen(from); return; }
+  const meters = v * TO_M[from];
+  for(const [u, f] of Object.entries(TO_M)) {
+    if(u !== from) set('l-'+u, meters / f);
+  }
+}
+function clearLen(skip) { Object.keys(TO_M).forEach(u => { if(u!==skip) set('l-'+u,''); }); }
+
+// ── ÁREA (base: m²) ───────────────────────────────────────────────
+const TO_M2 = { m2:1, cm2:0.0001, ft2:0.092903, in2:0.00064516, yd2:0.836127, vara2:0.698737, ha:10000, mzn:6987.17, acre:4046.856 };
+function conv_area(from, val) {
+  const v = parseFloat(val); if(isNaN(v)) { clearArea(from); return; }
+  const m2 = v * TO_M2[from];
+  for(const [u, f] of Object.entries(TO_M2)) {
+    if(u !== from) set('a-'+u, m2 / f);
+  }
+}
+function clearArea(skip) { Object.keys(TO_M2).forEach(u => { if(u!==skip) set('a-'+u,''); }); }
+
+// ── FIGURAS ───────────────────────────────────────────────────────
+function calc_figs() {
+  const b = parseFloat(document.getElementById('fig-base').value) || 0;
+  const h = parseFloat(document.getElementById('fig-alt').value)  || 0;
+  const r = parseFloat(document.getElementById('fig-radio').value)|| 0;
+  set('fig-tri',  b&&h ? b*h/2 : '');
+  set('fig-rect', b&&h ? b*h   : '');
+  set('fig-circ', r ? Math.PI*r*r  : '');
+  set('fig-perim',r ? 2*Math.PI*r  : '');
+}
+
+// ── VOLUMEN (base: m³) ────────────────────────────────────────────
+const TO_M3 = { m3:1, lt:0.001, ft3:0.0283168, in3:0.0000163871, gal:0.00378541, yd3:0.764555, cm3:0.000001 };
+function conv_vol(from, val) {
+  const v = parseFloat(val); if(isNaN(v)) { clearVol(from); return; }
+  const m3 = v * TO_M3[from];
+  for(const [u, f] of Object.entries(TO_M3)) {
+    if(u !== from) set('v-'+u, m3 / f);
+  }
+}
+function clearVol(skip) { Object.keys(TO_M3).forEach(u => { if(u!==skip) set('v-'+u,''); }); }
+
+function calc_vfigs() {
+  const l  = parseFloat(document.getElementById('vf-l').value)  || 0;
+  const a  = parseFloat(document.getElementById('vf-a').value)  || 0;
+  const h  = parseFloat(document.getElementById('vf-h').value)  || 0;
+  const r  = parseFloat(document.getElementById('vf-r').value)  || 0;
+  const hc = parseFloat(document.getElementById('vf-hc').value) || 0;
+  set('vf-box', l&&a&&h ? l*a*h : '');
+  set('vf-cyl', r&&hc   ? Math.PI*r*r*hc : '');
+}
+
+// ── PESO (base: kg) ───────────────────────────────────────────────
+const TO_KG = { kg:1, lb:0.453592, g:0.001, oz:0.0283495, ton:1000, qq:46 };
+function conv_peso(from, val) {
+  const v = parseFloat(val); if(isNaN(v)) { clearPeso(from); return; }
+  const kg = v * TO_KG[from];
+  for(const [u, f] of Object.entries(TO_KG)) {
+    if(u !== from) set('p-'+u, kg / f);
+  }
+}
+function clearPeso(skip) { Object.keys(TO_KG).forEach(u => { if(u!==skip) set('p-'+u,''); }); }
+
+// ── PITÁGORAS ─────────────────────────────────────────────────────
+function calc_pit() {
+  const a = parseFloat(document.getElementById('pit-a').value);
+  const b = parseFloat(document.getElementById('pit-b').value);
+  const h = parseFloat(document.getElementById('pit-h').value);
+  const av = !isNaN(a)&&a>0, bv = !isNaN(b)&&b>0, hv = !isNaN(h)&&h>0;
+
+  let ra=null,rb=null,rh=null,angA=null,angB=null;
+
+  if(av&&bv&&!hv)      { rh=Math.sqrt(a*a+b*b); ra=a; rb=b; }
+  else if(av&&hv&&!bv) { rb=Math.sqrt(h*h-a*a); ra=a; rh=h; }
+  else if(bv&&hv&&!av) { ra=Math.sqrt(h*h-b*b); rb=b; rh=h; }
+  else if(av&&bv&&hv)  { ra=a; rb=b; rh=h; }
+
+  if(ra&&rb) { angA = (Math.atan(ra/rb)*180/Math.PI); angB = 90-angA; }
+
+  if(!av) set('pit-a', ra);
+  if(!bv) set('pit-b', rb);
+  if(!hv) set('pit-h', rh);
+  set('pit-ang-a', angA ? fmt(angA) : '');
+  set('pit-ang-b', angB ? fmt(angB) : '');
+}
+
+// ── PENDIENTE ─────────────────────────────────────────────────────
+function calc_pend() {
+  const dv = parseFloat(document.getElementById('pend-v').value)||0;
+  const dh = parseFloat(document.getElementById('pend-h').value)||0;
+  if(!dh) { set('pend-pct',''); set('pend-deg',''); set('pend-inc',''); return; }
+  set('pend-pct', (dv/dh)*100);
+  set('pend-deg', Math.atan(dv/dh)*180/Math.PI);
+  set('pend-inc', Math.sqrt(dv*dv+dh*dh));
+}
+
+// ── TEMPERATURA ───────────────────────────────────────────────────
+function conv_temp(from, val) {
+  const v = parseFloat(val);
+  if(isNaN(v)) { ['c','f','k'].filter(u=>u!==from).forEach(u=>set('t-'+u,'')); return; }
+  let c;
+  if(from==='c') c=v;
+  else if(from==='f') c=(v-32)*5/9;
+  else c=v-273.15;
+  if(from!=='c') set('t-c', c);
+  if(from!=='f') set('t-f', c*9/5+32);
+  if(from!=='k') set('t-k', c+273.15);
+}
+</script>
+</body>
+</html>
